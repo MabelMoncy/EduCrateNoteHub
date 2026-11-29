@@ -254,7 +254,7 @@
                     class="breadcrumb-trail flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-semibold tracking-wide text-slate-500 dark:text-slate-300">
                 </div>
                 <button id="backToHomeBtn" type="button" aria-label="Back to home" title="Back to home"
-                    data-action="go-home" onclick="if(window.goHome)window.goHome();"
+                    data-action="go-home"
                     class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-200 bg-white/80 dark:bg-slate-800/80 hover:bg-primary-50 dark:hover:bg-primary-900/30 hover:text-primary-600 dark:hover:text-primary-400 border border-slate-200 dark:border-slate-700 transition-all shadow-sm shrink-0 cursor-pointer">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -267,15 +267,6 @@
                 <h1 id="contentTitle"
                     class="text-2xl font-black dark:text-white tracking-tight leading-tight whitespace-nowrap overflow-hidden text-ellipsis sm:flex-1 sm:min-w-0">
                     EduCrate | Notes Hub</h1>
-                <div id="sortContainer"
-                    class="hidden w-full sm:w-auto flex items-center justify-between sm:justify-end gap-2 sm:shrink-0">
-                    <span class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Sort
-                        Files</span>
-                    <select id="sortSelect" class="transition-all">
-                        <option value="newToOld">New to old</option>
-                        <option value="oldToNew">Old to new</option>
-                    </select>
-                </div>
             </div>
         </div>
 
