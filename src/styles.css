@@ -9,7 +9,6 @@
     --acc-1: #7b5cff;
     --acc-2: #4fd1ff;
     --acc-3: #ff5da2;
-    --acc-4: #31d0aa;
     --panel: rgba(255, 255, 255, 0.72);
     --panel-border: rgba(99, 102, 241, 0.18);
     --text-main: #000000;
@@ -53,11 +52,10 @@ body::before {
     inset: -20%;
     z-index: -2;
     background:
-        radial-gradient(circle at 30% 30%, rgba(123, 92, 255, 0.16), transparent 38%),
-        radial-gradient(circle at 72% 56%, rgba(49, 208, 170, 0.13), transparent 36%),
-        radial-gradient(circle at 52% 82%, rgba(255, 93, 162, 0.08), transparent 34%);
-    filter: blur(34px);
-    /* Animation removed: was causing continuous GPU compositing layer refresh */
+        radial-gradient(circle at 30% 30%, rgba(123, 92, 255, 0.16), transparent 48%),
+        radial-gradient(circle at 72% 56%, rgba(49, 208, 170, 0.13), transparent 46%),
+        radial-gradient(circle at 52% 82%, rgba(255, 93, 162, 0.08), transparent 44%);
+    /* blur and animation removed: radial gradients already have soft stops without GPU blur cost */
     pointer-events: none;
 }
 
@@ -74,18 +72,12 @@ body::after {
     /* mix-blend-mode and animation removed: were causing continuous GPU compositing */
 }
 
-@keyframes neonZoomPulse {
-    0%, 100% { transform: scale(1); opacity: 1; }
-    50% { transform: scale(1.04); opacity: 0.9; }
-}
-
 .neon-cta {
     /* neonZoomPulse animation removed: was causing continuous GPU work for a decorative pulse */
     box-shadow: 0 16px 34px rgba(239, 68, 68, 0.22);
 }
 
 .neon-cta:hover {
-    will-change: auto;
     filter: brightness(1.08);
 }
 
@@ -93,7 +85,6 @@ nav,
 #sidebar,
 #searchResults,
 .pdf-modal-body,
-.pdf-modal-header,
 #pdfContainer {
     background: var(--panel) !important;
     backdrop-filter: blur(10px);
@@ -126,7 +117,6 @@ nav {
     overflow: hidden;
     isolation: isolate;
     transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease;
-    will-change: transform;
 }
 
 .dark #sidebar {
@@ -143,11 +133,10 @@ nav {
     z-index: 0;
     opacity: 0.28;
     background:
-        radial-gradient(circle at 20% 18%, rgba(123, 92, 255, 0.28), transparent 50%),
-        radial-gradient(circle at 78% 70%, rgba(49, 208, 170, 0.2), transparent 48%),
-        radial-gradient(circle at 58% 88%, rgba(255, 93, 162, 0.1), transparent 38%);
-    filter: blur(18px);
-    /* sidebarColorFloat animation removed: was causing continuous GPU compositing */
+        radial-gradient(circle at 20% 18%, rgba(123, 92, 255, 0.28), transparent 56%),
+        radial-gradient(circle at 78% 70%, rgba(49, 208, 170, 0.2), transparent 54%),
+        radial-gradient(circle at 58% 88%, rgba(255, 93, 162, 0.1), transparent 44%);
+    /* blur and animation removed: radial gradients already provide soft glow without GPU blur cost */
 }
 
 #sidebar::after {
@@ -795,7 +784,6 @@ nav {
 }
 
 #searchInput,
-#sortSelect,
 #closeSearchBtn,
 #mobileSearchTrigger,
 #themeToggle,
@@ -804,44 +792,6 @@ nav {
     background-color: var(--control-bg) !important;
     color: var(--control-text) !important;
     border: 1px solid var(--control-border);
-}
-
-#sortSelect {
-    border-radius: 0.75rem;
-    padding: 0.5rem 0.75rem;
-    font-size: 0.875rem;
-    font-weight: 600;
-    line-height: 1.25rem;
-    outline: none;
-}
-
-@media (max-width: 640px) {
-    #sortContainer {
-        width: 100%;
-        justify-content: space-between;
-        align-items: center;
-    }
-
-    #sortSelect {
-        min-width: 9rem;
-        width: 9rem;
-        max-width: 100%;
-    }
-}
-
-#sortSelect:focus {
-    border-color: rgba(99, 102, 241, 0.65) !important;
-    box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.28);
-}
-
-#sortSelect option {
-    background-color: #ffffff;
-    color: #0f172a;
-}
-
-.dark #sortSelect option {
-    background-color: #0f172a;
-    color: #e2e8f0;
 }
 
 #searchInput::placeholder {
@@ -1093,29 +1043,6 @@ html:not(.dark) #searchInput::placeholder {
     transform: translateY(-2px);
 }
 
-[title] {
-    position: relative;
-}
-
-@media (hover: hover) {
-    [title]:hover::after {
-        content: attr(title);
-        position: absolute;
-        bottom: calc(100% + 6px);
-        left: 50%;
-        transform: translateX(-50%);
-        white-space: nowrap;
-        background: rgba(15, 23, 62, 0.9);
-        color: #e8eeff;
-        font-size: 0.65rem;
-        font-weight: 700;
-        padding: 0.25rem 0.5rem;
-        border-radius: 0.5rem;
-        pointer-events: none;
-        z-index: 200;
-    }
-}
-
 @media (prefers-reduced-motion: reduce) {
     html {
         scroll-behavior: auto !important;
@@ -1146,16 +1073,6 @@ html:not(.dark) #searchInput::placeholder {
     .note-card,
     .folder-card {
         animation: none !important;
-    }
-}
-
-/* Body pseudo-element animations have been removed globally for performance.
-   This block is retained for filter suppression on low-DPI screens. */
-@media (max-resolution: 1.5dppx) {
-    body::before,
-    #sidebar::before {
-        filter: none !important;
-        opacity: 0.4;
     }
 }
 

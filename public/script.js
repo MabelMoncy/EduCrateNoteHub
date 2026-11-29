@@ -84,8 +84,6 @@ const elements = {
     themeColorMeta: document.querySelector('meta[name="theme-color"]'),
     lcpImagePreload: document.getElementById('lcpImagePreload'),
     // sortContainer and sortSelect removed — files sorted alphabetically always
-    backToHomeBtn: document.getElementById('backToHomeBtn'),
-    navHomeBtn: document.getElementById('navHomeBtn'),
     openFeedbackBtn: document.getElementById('openFeedbackBtn'),
     feedbackModal: document.getElementById('feedbackModal'),
     feedbackBackdrop: document.getElementById('feedbackBackdrop'),
@@ -422,20 +420,6 @@ function setupEventListeners() {
         }, { passive: true });
     }
 
-    if (elements.backToHomeBtn) {
-        elements.backToHomeBtn.addEventListener('click', (e) => {
-            e.preventDefault();
-            goHome();
-        });
-    }
-
-    if (elements.navHomeBtn) {
-        elements.navHomeBtn.addEventListener('click', (e) => {
-            e.preventDefault();
-            goHome();
-        });
-    }
-
     // Delegated click handler for reliable home navigation
     document.addEventListener('click', (e) => {
         const homeBtn = e.target.closest('#backToHomeBtn, #navHomeBtn, [data-action="go-home"]');
@@ -447,9 +431,17 @@ function setupEventListeners() {
 
     if (elements.logoContainer) {
         elements.logoContainer.addEventListener('click', (e) => {
+            if (!e.target.closest('a')) return;
             e.preventDefault();
             goHome();
         });
+    }
+
+    if (elements.foldersList) {
+        elements.foldersList.addEventListener('click', handleTreeClick, { passive: true });
+    }
+    if (elements.filesGrid) {
+        elements.filesGrid.addEventListener('click', handleFileClick, { passive: true });
     }
 
     // Feedback Modal Event Listeners
@@ -666,6 +658,26 @@ function stopFilePolling() {
     }
 }
 
+/**
+ * Compares two folder tree nodes recursively without serializing the full tree to JSON.
+ *
+ * @param {object|null} a - First tree node.
+ * @param {object|null} b - Second tree node.
+ * @returns {boolean} True if both trees have identical IDs, names, and children.
+ */
+function areTreesEqual(a, b) {
+    if (a === b) return true;
+    if (!a || !b) return false;
+    if (a.id !== b.id || a.name !== b.name) return false;
+    const aChildren = a.children || [];
+    const bChildren = b.children || [];
+    if (aChildren.length !== bChildren.length) return false;
+    for (let i = 0; i < aChildren.length; i++) {
+        if (!areTreesEqual(aChildren[i], bChildren[i])) return false;
+    }
+    return true;
+}
+
 async function pollFolderTree() {
     try {
         const res = await fetch(API_BASE + '/tree', {
@@ -673,7 +685,7 @@ async function pollFolderTree() {
         });
         const data = await res.json();
         if (data.success) {
-            if (JSON.stringify(cachedTree) !== JSON.stringify(data.data)) {
+            if (!areTreesEqual(cachedTree, data.data)) {
                 cachedTree = data.data;
                 setStorageTree(cachedTree);
                 renderFolderTree(cachedTree);
@@ -970,9 +982,7 @@ function renderFolderTree(tree) {
     const html = '<ul class="tree-list">' + tree.children.map(child => buildTreeHtml(child, 0, true)).join('') + '</ul>';
 
     requestAnimationFrame(() => {
-        elements.foldersList.removeEventListener('click', handleTreeClick);
         elements.foldersList.innerHTML = html;
-        elements.foldersList.addEventListener('click', handleTreeClick, { passive: true });
     });
 }
 
@@ -1272,9 +1282,7 @@ function renderFolderContents(folders, files) {
     let cursor = 0;
 
     if (files.length === 0) {
-        elements.filesGrid.removeEventListener('click', handleFileClick);
         elements.filesGrid.innerHTML = folderHtml;
-        elements.filesGrid.addEventListener('click', handleFileClick, { passive: true });
         return;
     }
 
@@ -1302,9 +1310,7 @@ function renderFolderContents(folders, files) {
 
         requestAnimationFrame(() => {
             if (currentToken !== fileRenderToken) return;
-            elements.filesGrid.removeEventListener('click', handleFileClick);
             elements.filesGrid.innerHTML = folderHtml + cards.join('');
-            elements.filesGrid.addEventListener('click', handleFileClick, { passive: true });
         });
     };
 
@@ -1336,7 +1342,6 @@ function buildFileCardHtml(file, isLcpImage) {
     const escapedSize = escapeHtml(file.size);
     const relativeDate = getRelativeDate(file.modifiedTime);
     const dateHtml = relativeDate ? '<span class="note-size">' + relativeDate + '</span>' : '';
-    const fileJson = JSON.stringify({ ...file, folderId: currentFolderId }).replace(/'/g, '&#39;');
     const imageLoadingAttrs = isLcpImage ? 'fetchpriority="high"' : 'loading="lazy"';
 
     const thumbnailHtml = file.thumbnailUrl
@@ -1347,7 +1352,7 @@ function buildFileCardHtml(file, isLcpImage) {
         '<svg class="w-12 h-12" fill="currentColor" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z"/><path d="M14 2v6h6"/></svg>' +
         '</div>';
 
-    return '<div class="file-card note-card cursor-pointer bg-white dark:bg-slate-900 p-3 sm:p-4 rounded-2xl border border-slate-200 dark:border-slate-800 hover:shadow-xl hover:border-primary-400 transition-all group active:scale-[0.98]" data-file=\'' + fileJson + '\'>' +
+    return '<div class="file-card note-card cursor-pointer bg-white dark:bg-slate-900 p-3 sm:p-4 rounded-2xl border border-slate-200 dark:border-slate-800 hover:shadow-xl hover:border-primary-400 transition-all group active:scale-[0.98]" data-file-id="' + escapeHtml(file.id) + '">' +
         thumbnailHtml +
         '<div class="note-body px-1">' +
         '<h4 class="note-title font-bold dark:text-white text-sm sm:text-base leading-tight">' + escapedName + '</h4>' +
@@ -1374,7 +1379,11 @@ function handleFileClick(e) {
     }
 
     const card = e.target.closest('.file-card');
-    if (card) openPdf(JSON.parse(card.dataset.file));
+    if (card && card.dataset.fileId) {
+        const files = (cachedFiles[currentFolderId] && cachedFiles[currentFolderId].files) || [];
+        const file = files.find(f => f.id === card.dataset.fileId);
+        if (file) openPdf({ ...file, folderId: currentFolderId });
+    }
 }
 
 // --- MODAL ENGINE (Google Drive PDF Viewer - Mobile Optimized) ---
