@@ -57,7 +57,7 @@ body::before {
         radial-gradient(circle at 72% 56%, rgba(49, 208, 170, 0.13), transparent 36%),
         radial-gradient(circle at 52% 82%, rgba(255, 93, 162, 0.08), transparent 34%);
     filter: blur(34px);
-    animation: bgDrift 16s ease-in-out infinite alternate;
+    /* Animation removed: was causing continuous GPU compositing layer refresh */
     pointer-events: none;
 }
 
@@ -67,32 +67,11 @@ body::after {
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    opacity: 0.16;
+    opacity: 0.10;
     background-image:
         repeating-radial-gradient(circle at 0 0, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.08) 1px, transparent 1px, transparent 7px),
         repeating-linear-gradient(45deg, rgba(123, 92, 255, 0.06) 0 2px, rgba(79, 209, 255, 0.04) 2px 4px, transparent 4px 8px);
-    mix-blend-mode: soft-light;
-    animation: textureShift 18s linear infinite;
-}
-
-@keyframes bgDrift {
-    0% { transform: translate3d(-2%, -1%, 0) scale(1); }
-    100% { transform: translate3d(2%, 1%, 0) scale(1.06); }
-}
-
-@keyframes textureShift {
-    from { transform: translate3d(0, 0, 0); }
-    to { transform: translate3d(-40px, -20px, 0); }
-}
-
-@keyframes sidebarColorFloat {
-    0% { transform: translate3d(-2%, -1%, 0) scale(1); }
-    100% { transform: translate3d(2%, 1%, 0) scale(1.08); }
-}
-
-@keyframes sidebarTextureDrift {
-    from { transform: translate3d(0, 0, 0); }
-    to { transform: translate3d(-30px, -14px, 0); }
+    /* mix-blend-mode and animation removed: were causing continuous GPU compositing */
 }
 
 @keyframes neonZoomPulse {
@@ -101,12 +80,13 @@ body::after {
 }
 
 .neon-cta {
-    animation: neonZoomPulse 1.8s ease-in-out infinite;
+    /* neonZoomPulse animation removed: was causing continuous GPU work for a decorative pulse */
+    box-shadow: 0 16px 34px rgba(239, 68, 68, 0.22);
 }
 
 .neon-cta:hover {
-    animation-play-state: paused;
-    will-change: transform, opacity;
+    will-change: auto;
+    filter: brightness(1.08);
 }
 
 nav,
@@ -116,7 +96,7 @@ nav,
 .pdf-modal-header,
 #pdfContainer {
     background: var(--panel) !important;
-    backdrop-filter: blur(16px);
+    backdrop-filter: blur(10px);
     border-color: var(--panel-border) !important;
 }
 
@@ -161,13 +141,13 @@ nav {
     inset: 0;
     pointer-events: none;
     z-index: 0;
-    opacity: 0.34;
+    opacity: 0.28;
     background:
         radial-gradient(circle at 20% 18%, rgba(123, 92, 255, 0.28), transparent 50%),
         radial-gradient(circle at 78% 70%, rgba(49, 208, 170, 0.2), transparent 48%),
         radial-gradient(circle at 58% 88%, rgba(255, 93, 162, 0.1), transparent 38%);
     filter: blur(18px);
-    animation: sidebarColorFloat 12s ease-in-out infinite alternate;
+    /* sidebarColorFloat animation removed: was causing continuous GPU compositing */
 }
 
 #sidebar::after {
@@ -176,12 +156,11 @@ nav {
     inset: 0;
     pointer-events: none;
     z-index: 0;
-    opacity: 0.2;
+    opacity: 0.14;
     background-image:
         repeating-radial-gradient(circle at 0 0, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.08) 1px, transparent 1px, transparent 7px),
         repeating-linear-gradient(45deg, rgba(123, 92, 255, 0.07) 0 2px, rgba(79, 209, 255, 0.05) 2px 4px, transparent 4px 8px);
-    mix-blend-mode: soft-light;
-    animation: sidebarTextureDrift 18s linear infinite;
+    /* mix-blend-mode and sidebarTextureDrift animation removed: were causing continuous GPU compositing */
 }
 
 #sidebar>* {
@@ -1143,10 +1122,6 @@ html:not(.dark) #searchInput::placeholder {
     }
 
     .shimmer,
-    body::before,
-    body::after,
-    #sidebar::before,
-    #sidebar::after,
     .neon-cta {
         animation: none !important;
     }
@@ -1174,14 +1149,13 @@ html:not(.dark) #searchInput::placeholder {
     }
 }
 
+/* Body pseudo-element animations have been removed globally for performance.
+   This block is retained for filter suppression on low-DPI screens. */
 @media (max-resolution: 1.5dppx) {
     body::before,
-    body::after,
-    #sidebar::before,
-    #sidebar::after {
-        animation: none !important;
+    #sidebar::before {
         filter: none !important;
-        opacity: 0.5;
+        opacity: 0.4;
     }
 }
 

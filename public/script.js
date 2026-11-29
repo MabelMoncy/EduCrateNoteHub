@@ -11,8 +11,8 @@ let folderPollTimer = null; // Auto-poll timer for folders
 let filePollTimer = null; // Auto-poll timer for files
 let pdfLoadFallbackTimer = null; // Fallback timer when inline PDF stream is slow/unavailable
 let fileRenderToken = 0; // Cancels stale chunked file renders
-const FOLDER_POLL_INTERVAL = 60000; // Poll folders every 60 seconds
-const FILE_POLL_INTERVAL = 30000; // Poll files every 30 seconds
+const FOLDER_POLL_INTERVAL = 120000; // Poll folders every 2 minutes (reduced from 60s to lower idle CPU/network usage)
+const FILE_POLL_INTERVAL = 60000; // Poll files every 60 seconds (reduced from 30s to lower idle CPU/network usage)
 
 // Update isMobile on resize (debounced)
 let resizeTimeout;
