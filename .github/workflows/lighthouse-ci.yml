@@ -20,7 +20,7 @@ jobs:
       - name: Build CSS
         run: npm run build:css
       - name: Run Lighthouse CI
-        uses: treosh/lighthouse-ci-action@v12
+        uses: treosh/lighthouse-ci-action@v13
         with:
           urls: |
             http://localhost:3000/
